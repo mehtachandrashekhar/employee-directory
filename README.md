@@ -2,6 +2,8 @@
 
 A full-stack employee directory for Apollonia Dental Practice. Manage employee records, validate names and departments, and filter the directory by department.
 
+Repository: [mehtachandrashekhar/employee-directory](https://github.com/mehtachandrashekhar/employee-directory)
+
 ## Features
 
 - Create, view, update, and delete employee records.
@@ -102,4 +104,15 @@ Employee writes require `name`, `surname`, and a supported `department`. Invalid
 
 The workflow in `.github/workflows/docker-publish.yml` runs dependency installation, audits, the frontend build, backend checks and tests, then publishes separate images when code is pushed to the `deploy` branch. Configure the `DOCKER_USERNAME` and `DOCKER_PASSWORD` GitHub Actions secrets to enable publishing.
 
-The existing GitHub repository URL remains `https://github.com/mehtachandrashekhar/employee-management-CRUD-web-app`.
+## DevOps roadmap
+
+The following improvements are planned and are not yet implemented:
+
+1. Run CI for pull requests and pushes to `main`; publish images only from `deploy`.
+2. Tag images with the commit SHA and deploy immutable tags instead of relying on `latest`.
+3. Scan container images with Trivy or Docker Scout and fail builds at an agreed severity threshold.
+4. Add container health checks and make services wait for healthy dependencies.
+5. Deploy automatically to staging, verify the release, then require approval for production.
+6. Store deployment credentials in GitHub Actions environments and secrets.
+7. Provision the deployment environment with infrastructure as code and document teardown.
+8. Add centralized logs, service metrics, and an uptime check.
