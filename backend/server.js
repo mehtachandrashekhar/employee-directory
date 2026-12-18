@@ -7,22 +7,24 @@ const errorHandler = require('./middleware/errorHandler');
 
 dotenv.config();
 const app = express();
-
-// Connect to MongoDB
-connectDB();
-
-// Middleware
-app.use(express.json());
 app.use(cors());
-
-// Routes
+app.use(express.json({ limit: '20kb' }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/employees', employeeRoutes);
-
-// Error handling middleware
+app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  connectDB().then(() => {
+    const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    const shutdown = () => server.close(async () => {
+      await require('mongoose').disconnect();
+      process.exit(0);
+    });
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+  })
+    .catch((error) => { console.error('Unable to connect to MongoDB:', error.message); process.exit(1); });
+}
+module.exports = app;

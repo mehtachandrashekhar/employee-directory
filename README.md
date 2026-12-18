@@ -1,172 +1,105 @@
-# Employee Management CRUD Web App
+# Employee Directory
 
-This project is a full-stack employee management web application built with the **MERN** stack (MongoDB, Express, React, and Node.js). It allows the user to manage employee records by performing CRUD (Create, Read, Update, Delete) operations. The project is designed for **Apollonia Dental Practice**, which requires an initial system to manage employees and their respective departments.
+A full-stack employee directory for Apollonia Dental Practice. Manage employee records, validate names and departments, and filter the directory by department.
 
 ## Features
-- Add, update, and delete employees.
+
+- Create, view, update, and delete employee records.
 - Filter employees by department.
-- View a list of all employees.
-- RESTful API for backend services.
-- Docker support for containerization.
-- Automatic deployment to Docker Hub using GitHub Actions.
+- Validate and trim employee names; names are limited to 80 characters.
+- Restrict departments to General Dentistry, Pediatric Dentistry, Restorative Dentistry, Surgery, and Orthodontics.
+- MongoDB persistence with Mongoose schema validation and timestamps.
+- Docker Compose deployment and a GitHub Actions workflow for publishing Docker images.
 
-## Technologies Used
-- **Frontend**: React.js
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB, Mongoose
-- **API**: RESTful API
-- **CSS**: Custom CSS for simple UI
-- **Docker**: Docker support for both frontend and backend
-- **GitHub Actions**: CI/CD pipeline to push Docker images to Docker Hub
+## Stack
 
-## Prerequisites
+- Frontend: React 19, Vite, and Axios
+- Backend: Node.js 24, Express 5, and Mongoose 9
+- Database: MongoDB
+- Web server: Nginx
 
-Before you begin, ensure you have the following installed:
+## Local development
 
-- [Node.js](https://nodejs.org/)
-- [npm](https://www.npmjs.com/)
-- [MongoDB](https://www.mongodb.com/)
-- [Docker](https://www.docker.com/)
+Install Node.js 24, npm, and MongoDB. Start MongoDB before starting the backend.
 
-## Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/mehtachandrashekhar/employee-management-CRUD-web-app.git
-cd employee-management-CRUD-web-app
-```
-
-### 2. Backend Setup
-
-Navigate to the `backend` folder and follow the steps:
+### Backend
 
 ```bash
 cd backend
+npm ci
 ```
 
-#### 2.1 Install Dependencies
+Create `backend/.env`:
 
-```bash
-npm install
-```
-
-#### 2.2 Set up Environment Variables
-
-Create a `.env` file in the `backend` folder with the following content:
-
-```
-MONGO_URI=your_mongo_connection_string
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/employee
 PORT=5000
+MONGO_SERVER_SELECTION_TIMEOUT_MS=10000
 ```
 
-Replace `your_mongo_connection_string` with your MongoDB connection URI.
-
-#### 2.3 Run the Backend Server
+`MONGO_SERVER_SELECTION_TIMEOUT_MS` is optional and defaults to 10 seconds.
 
 ```bash
 npm start
 ```
 
-The backend server should now be running at `http://localhost:5000`.
+The API listens on `http://localhost:5000`.
 
-### 3. Frontend Setup
+### Frontend
 
-Navigate to the `frontend` folder:
-
-```bash
-cd ../frontend
-```
-
-#### 3.1 Install Dependencies
+In another terminal:
 
 ```bash
-npm install
-```
-
-#### 3.2 Start the Frontend Server
-
-```bash
+cd frontend
+npm ci
 npm start
 ```
 
-The frontend server should now be running at `http://localhost:3000`.
+Open `http://localhost:5173`. Vite proxies `/api` requests to the local backend. To use a different API base URL, set `VITE_API_URL` in the frontend environment.
 
-### 4. Connecting Frontend to Backend
+## Docker Compose
 
-To ensure the frontend can communicate with the backend, configure a proxy in the `frontend/package.json` file:
-
-```json
-"proxy": "http://localhost:5000",
-```
-
-### 5. Docker Setup (Optional)
-
-If you wish to deploy this application using Docker, you can do so by creating a `Dockerfile` and configuring it for your environment.
-
-#### 5.1 Build Docker Image Locally
+From the repository root:
 
 ```bash
-docker build -t employee-management-app .
+docker compose up --build
 ```
 
-#### 5.2 Run Docker Container
+Open `http://localhost:3000`. Nginx serves the production frontend and forwards `/api` requests to the backend. Compose starts MongoDB and configures the backend connection.
+
+## Checks
+
+Run backend syntax checks and tests:
 
 ```bash
-docker run -p 5000:5000 employee-management-app
+cd backend
+npm run check
+npm test
 ```
 
-### 6. GitHub Actions CI/CD Pipeline
-
-This project comes with a GitHub Actions workflow to automate deployment to Docker Hub.
-
-#### 6.1 Setting up Secrets in GitHub
-
-- Go to your repository's **Settings** > **Secrets** > **Actions**.
-- Add the following secrets:
-  - `DOCKER_USERNAME`: Your Docker Hub username.
-  - `DOCKER_PASSWORD`: Your Docker Hub password or personal access token.
-
-#### 6.2 Docker Workflow
-
-A GitHub Actions workflow (`.github/workflows/docker-publish.yml`) is already set up to:
-- Build the Docker image when changes are pushed to the `main` branch.
-- Push the image to Docker Hub.
-
-### 7. Project Structure
+Run the frontend production build:
 
 ```bash
-mern-employee-management/
-├── backend/
-│   ├── config/                # MongoDB connection
-│   ├── controllers/           # CRUD logic for employees
-│   ├── models/                # Mongoose schema for employees
-│   ├── routes/                # API routes
-│   ├── middleware/            # Error handling middleware
-│   └── server.js              # Main server file
-├── frontend/
-│   ├── src/
-│   │   ├── components/        # React components (Form, List, Filter)
-│   │   ├── services/          # API calls via Axios
-│   │   └── App.js             # Main React app file
-│   └── public/
-│       └── index.html         # Entry point for React
-├── .github/workflows/         # GitHub Actions workflow for Docker
-└── package.json               # Project dependencies
+cd frontend
+npm run build
 ```
 
-### 8. Available API Endpoints
+Run `npm audit` from either app directory to audit its dependencies.
 
-| Method | Endpoint           | Description                 |
-|--------|--------------------|-----------------------------|
-| GET    | /api/employees     | Get all employees           |
-| POST   | /api/employees     | Add a new employee          |
-| PUT    | /api/employees/:id | Update an employee          |
-| DELETE | /api/employees/:id | Delete an employee          |
+## API
 
-### 9. Future Enhancements
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Backend health check |
+| GET | `/api/employees` | List employees, sorted by surname and name |
+| POST | `/api/employees` | Create an employee |
+| PUT | `/api/employees/:id` | Update an employee |
+| DELETE | `/api/employees/:id` | Delete an employee |
 
-- Employee specialization and training records.
-- Patient management and assignment.
-- Revenue tracking per employee.
-- General customer relationship management (CRM) features.
+Employee writes require `name`, `surname`, and a supported `department`. Invalid fields and malformed employee IDs return a client error.
+
+## CI and image publishing
+
+The workflow in `.github/workflows/docker-publish.yml` runs dependency installation, audits, the frontend build, backend checks and tests, then publishes separate images when code is pushed to the `deploy` branch. Configure the `DOCKER_USERNAME` and `DOCKER_PASSWORD` GitHub Actions secrets to enable publishing.
+
+The existing GitHub repository URL remains `https://github.com/mehtachandrashekhar/employee-management-CRUD-web-app`.

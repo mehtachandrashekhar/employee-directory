@@ -1,11 +1,9 @@
 const errorHandler = (err, req, res, next) => {
-    const statusCode = res.statusCode ? res.statusCode : 500;
+    const statusCode = err.name === 'ValidationError' ? 400 : (res.statusCode >= 400 ? res.statusCode : 500);
     res.status(statusCode);
     res.json({
-      message: err.message,
-      stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+      message: statusCode === 500 ? 'An unexpected server error occurred.' : err.message,
     });
   };
-  
+
   module.exports = errorHandler;
-  

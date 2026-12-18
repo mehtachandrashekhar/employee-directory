@@ -1,24 +1,13 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api/employees';
-
-export const getEmployees = async () => {
-  const response = await axios.get(API_URL);
-  return response.data;
-};
-
-export const createEmployee = async (employee) => {
-  await axios.post(API_URL, employee);
-};
-
-export const updateEmployee = async (id, employee) => {
-  await axios.put(`${API_URL}/${id}`, employee);
-};
-
-export const deleteEmployee = async (id) => {
-  try {
-    await axios.delete(`${API_URL}/${id}`);
-  } catch (error) {
-    console.error('Error deleting employee:', error.message);
+const API_URL = import.meta.env.VITE_API_URL || '/api/employees';
+const request = async (promise) => {
+  try { return (await promise).data; } catch (error) {
+    const message = error.response?.data?.message || error.message || 'Request failed';
+    throw new Error(message);
   }
 };
+export const getEmployees = () => request(axios.get(API_URL));
+export const createEmployee = (employee) => request(axios.post(API_URL, employee));
+export const updateEmployee = (id, employee) => request(axios.put(`${API_URL}/${id}`, employee));
+export const deleteEmployee = (id) => request(axios.delete(`${API_URL}/${id}`));

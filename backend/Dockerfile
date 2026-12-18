@@ -1,5 +1,5 @@
 # Use an official Node.js runtime as a base image
-FROM node:18-alpine
+FROM node:24-alpine
 
 # Set the working directory in the container
 WORKDIR /app
@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install backend dependencies
-RUN npm install
+RUN npm ci --omit=dev
 
 # Copy the rest of the backend source code
 COPY . .

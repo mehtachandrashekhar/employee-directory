@@ -1,85 +1,42 @@
-const Employee = require('../models/employeeModel');
 const mongoose = require('mongoose');
+const Employee = require('../models/employeeModel');
+const departments = require('../constants/departments');
 
-// Get all employees
-const getAllEmployees = async (req, res) => {
-    try {
-        const employees = await Employee.find();
-        res.status(200).json(employees);
-    } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
-    }
+const validateFields = (body) => {
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const surname = typeof body.surname === 'string' ? body.surname.trim() : '';
+  const department = typeof body.department === 'string' ? body.department.trim() : '';
+  if (!name || !surname || !department) return { error: 'Name, surname, and department are required.' };
+  if (name.length > 80 || surname.length > 80 || department.length > 100) return { error: 'Name and surname must be 80 characters or fewer; department must be 100 characters or fewer.' };
+  if (!departments.includes(department)) return { error: 'Choose a valid department.' };
+  return { name, surname, department };
 };
-
-// Create new employee
-const createEmployee = async (req, res) => {
-    const { name, surname, department } = req.body;
-
-    if (!name || !surname || !department) {
-        res.status(400).json({ message: 'Please fill in all fields' });
-        return;
-    }
-
-    try {
-        const employee = new Employee({ name, surname, department });
-        await employee.save();
-        res.status(201).json(employee);
-    } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
-    }
+const getAllEmployees = async (req, res, next) => {
+  try { res.json(await Employee.find().sort({ surname: 1, name: 1 })); } catch (err) { next(err); }
 };
-
-// Update employee
-const updateEmployee = async (req, res) => {
-    const { id } = req.params;
-    const { name, surname, department } = req.body;
-
-    try {
-        const employee = await Employee.findById(id);
-
-        if (!employee) {
-            res.status(404).json({ message: 'Employee not found' });
-            return;
-        }
-
-        employee.name = name || employee.name;
-        employee.surname = surname || employee.surname;
-        employee.department = department || employee.department;
-
-        await employee.save();
-        res.status(200).json(employee);
-    } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
-    }
+const createEmployee = async (req, res, next) => {
+  const fields = validateFields(req.body || {});
+  if (fields.error) return res.status(400).json({ message: fields.error });
+  try { res.status(201).json(await Employee.create(fields)); } catch (err) { next(err); }
 };
-
-// Delete employee
-const deleteEmployee = async (req, res) => {
-    const { id } = req.params;
-
-    // Check if the ID is a valid MongoDB ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-        return res.status(400).json({ message: 'Invalid ID format' });
-    }
-
-    try {
-        const employee = await Employee.findById(id);
-        if (!employee) {
-            return res.status(404).json({ message: 'Employee not found' });
-        }
-
-        await Employee.deleteOne({ _id: id });
-        res.status(200).json({ message: 'Employee removed' });
-    } catch (error) {
-        console.error('Error deleting employee:', error.message); // Log error message
-        res.status(500).json({ message: error.message });
-    }
+const updateEmployee = async (req, res, next) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: 'Invalid employee ID.' });
+  const fields = validateFields(req.body || {});
+  if (fields.error) return res.status(400).json({ message: fields.error });
+  try {
+    const employee = await Employee.findByIdAndUpdate(id, fields, { new: true, runValidators: true });
+    if (!employee) return res.status(404).json({ message: 'Employee not found.' });
+    res.json(employee);
+  } catch (err) { next(err); }
 };
-
-
-module.exports = {
-    getAllEmployees,
-    createEmployee,
-    updateEmployee,
-    deleteEmployee,
+const deleteEmployee = async (req, res, next) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: 'Invalid employee ID.' });
+  try {
+    const employee = await Employee.findByIdAndDelete(id);
+    if (!employee) return res.status(404).json({ message: 'Employee not found.' });
+    res.json({ message: 'Employee removed.' });
+  } catch (err) { next(err); }
 };
+module.exports = { validateFields, getAllEmployees, createEmployee, updateEmployee, deleteEmployee };

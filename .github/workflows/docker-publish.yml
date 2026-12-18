@@ -3,7 +3,7 @@ name: Docker Build and Push
 on:
   push:
     branches:
-      - deploy  # Triggers the workflow on a push to the 'main' branch
+      - deploy
 
 jobs:
   build-and-push:
@@ -12,26 +12,49 @@ jobs:
     steps:
       # Checkout the repository
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Install, audit, and build frontend
+        working-directory: frontend
+        run: npm ci && npm audit --audit-level=high && npm run build
+
+      - name: Install, audit, and check backend
+        working-directory: backend
+        run: npm ci && npm audit --audit-level=high && npm run check && npm test
 
       # Set up Docker Buildx for building Docker images
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
 
       # Log in to Docker Hub
       - name: Log in to Docker Hub
-        uses: docker/login-action@v2
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # Build and push the Docker image
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
         with:
-          context: .  # Set the Docker build context
-          push: true  # Push the image to Docker Hub
-          tags: ${{ secrets.DOCKER_USERNAME }}/employee-management-app:latest
+          context: ./backend
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/employee-management-backend:latest
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/employee-management-frontend:latest
 
       # Optional: Verify that the image was pushed to Docker Hub
       - name: Verify Docker image

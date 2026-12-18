@@ -4,15 +4,16 @@
   "description": "employeeManagement",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test --test-isolation=none",
+    "check": "node --check server.js && node --check config/db.js && node --check routes/employeeRoutes.js && node --check contorollers/employeeController.js && node --check models/employeeModel.js && node --check constants/departments.js && node --check middleware/errorHandler.js",
     "start": "node server.js"
   },
   "author": "Chandrashekhar",
   "license": "ISC",
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.1",
-    "mongoose": "^8.7.1"
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
   }
 }
